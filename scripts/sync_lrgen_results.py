@@ -28,7 +28,7 @@ REALISM = ['DRealSR_x4_S_native_metrics_realism', 'DRealSR_x4_S_native_metrics_d
            'DRealSR_x4_S_native_metrics_nce_realism', 'DRealSR_x4_S_native_metrics_nce_weights_realism',
            'DRealSR_x4_S_native_metrics_nce01_gan_realism', 'DRealSR_x4_S_native_metrics_x5nce_s0_realism',
            'DRealSR_x4_S_native_metrics_x5nce_s1_realism'] + [f'DRealSR_x4_S_native_metrics_{t}_s{s}_realism'
-                                                            for t in ('ownonly', 'capmean', 'hrneg', 'hrneg005', 'delta', 'delta02', 'delta05', 'delta02b8', 'dsynrec', 'synrec', 'dsynnce', 'dcos01', 'dcos02', 'dcos05', 'dcossyn', 'dcos02syn', 'ownsyn', 'hyb01', 'hyb02', 'crit01', 'crit02', 'branch', 'colpair', 'nonflat', 'enc3e6', 'samecol', 'samecolenc', 'lplpips') for s in (0, 1)]
+                                                            for t in ('ownonly', 'capmean', 'hrneg', 'hrneg005', 'delta', 'delta02', 'delta05', 'delta02b8', 'dsynrec', 'synrec', 'dsynnce', 'dcos01', 'dcos02', 'dcos05', 'dcossyn', 'dcos02syn', 'ownsyn', 'hyb01', 'hyb02', 'crit01', 'crit02', 'branch', 'colpair', 'nonflat', 'enc3e6', 'samecol', 'samecolenc', 'lplpips', 'negk4', 'lplpipsnegk4') for s in (0, 1)]
 HAND = {64: 'hand_crops_nref64_last'}
 N = 'nref64_deresnet_nlpips'
 
@@ -629,6 +629,37 @@ RUNS = [
                    '5.26; RealSR: LPIPS 0.0527, FID 8.78 (Run 42: 0.0297, 4.52; 0.0433, 7.20).'],
          verdict='Overshoot: the larger gap comes from moving away from o_cross rather than closer to the real LR, and every quality '
                  'metric gets worse. Not adopted.'),
+    dict(key=f'{N}_nce01_gan002_colpair_samecol_enc3e6_negk4', size=64, emb='',
+         base=f'{N}_nce01_gan002_colpair_samecol_enc3e6',
+         title='Run 42 with 4 cross-reference negatives instead of 1',
+         vars=[['Encoder', 'DEResNet, trainable from 10k, lr 3e-6'], ['Reference size', '64 px, never flat'],
+               ['Training input', 'A crop never flat'], ['Perceptual loss', 'native LPIPS 2.0'], ['Discriminator', 'native, weight 0.02'],
+               ['Degradation loss', 'as Run 42 (frozen DEResNet judge), but 4 negatives o_cross from 4 references of other cameras: '
+                                    'a 5-way softmax instead of 2-way']],
+         summary='Same as Run 42, but each crop is contrasted against four generated outputs conditioned on references from other '
+                 'cameras (one extra EMA generator pass per negative).',
+         purpose='Test whether more negatives give the degradation loss a stronger signal.',
+         findings=['Same-content top-1 (5-way, chance 20%) rose from about 0.35 to 0.50-0.55.',
+                   'Judge-free transfer test: LPIPS gap 0.0281, own-reference LPIPS 0.0299, own reference better in 83% (Run 42: '
+                   '0.0268, 0.0300, 83%; Run 40: 0.0262, 0.0299, 82%).',
+                   'Full DRealSR test set (paper protocol): LPIPS 0.0296, DISTS 0.108, FID 4.34 (Run 42: 0.0297, 0.107, 4.52); RealSR: '
+                   'LPIPS 0.0442, DISTS 0.121, FID 7.48 (Run 42: 0.0433, 0.119, 7.20).'],
+         verdict='Same as Run 42 within seed noise: more negatives do not help while the judge is the frozen DEResNet. Run 40 stays '
+                 'the base.'),
+    dict(key=f'{N}_nce01_gan002_colpair_samecol_enc3e6_lplpips_negk4', size=64, emb='',
+         base=f'{N}_nce01_gan002_colpair_samecol_enc3e6_lplpips',
+         title='Run 43 with 4 cross-reference negatives instead of 1',
+         vars=[['Encoder', 'DEResNet, trainable from 10k, lr 3e-6'], ['Reference size', '64 px, never flat'],
+               ['Training input', 'A crop never flat'], ['Perceptual loss', 'native LPIPS 2.0'], ['Discriminator', 'native, weight 0.02'],
+               ['Degradation loss', 'as Run 43 (low-pass L1 + LPIPS distance, tau 0.5), with 4 negatives: a 5-way softmax']],
+         summary='Same as Run 43, but with four cross-camera negatives per crop.',
+         purpose='Test whether more negatives change Run 43\'s overshoot.',
+         findings=['Same-content top-1 (5-way, chance 20%) rose from about 0.12 to 0.40-0.50.',
+                   'Judge-free transfer test: LPIPS gap 0.0337, own-reference LPIPS 0.0378, own reference better in 81% (Run 43: '
+                   '0.0328, 0.0351, 81%).',
+                   'Full DRealSR test set: LPIPS 0.0380, DISTS 0.118, FID 5.70; RealSR: LPIPS 0.0563, FID 8.80 (Run 43: 0.0352, 0.114, '
+                   '5.26; 0.0527, 8.78).'],
+         verdict='Worse than Run 43: more negatives push o_A further from o_cross, not closer to the real LR. Not adopted.'),
 ]
 
 

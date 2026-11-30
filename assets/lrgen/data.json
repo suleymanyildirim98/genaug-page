@@ -1,5 +1,5 @@
 {
- "generated": "2026-11-23",
+ "generated": "2026-11-30",
  "shared": [
   [
    "Data",
@@ -680,6 +680,36 @@
     "0.0365",
     "0.1130",
     "39.7",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "<a href=\"#run44\">Run 44</a>",
+    "DEResNet, trainable from 10k, lr 3e-6",
+    "64 px, never flat",
+    "A crop never flat",
+    "yes",
+    "0.02",
+    "0.0304",
+    "0.1061",
+    "37.1",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "<a href=\"#run45\">Run 45</a>",
+    "DEResNet, trainable from 10k, lr 3e-6",
+    "64 px, never flat",
+    "A crop never flat",
+    "yes",
+    "0.02",
+    "0.0397",
+    "0.1174",
+    "40.7",
     "—",
     "—",
     "—",
@@ -14889,6 +14919,1014 @@
     ],
     "sweep_note": "Seed 0. Six DRealSR ×4 test photos (the most textured of 16 random crops each). Each figure keeps the HR crop and the noise fixed and changes only the reference: its own real LR, then cross-capture references (Canon_40, panasonic_187). Rows: reference, generated native 64 px LR (area-downscaled output, nearest-neighbour zoom; the first column is the real native LR), its centre, and the difference to the matched output ×4. The same photos and references are used for every run, so tabs can be compared directly.",
     "hand_note": "Rows: the three hand-cropped HR inputs (fixed noise per row). Columns: the four hand-cropped 64 px references (lowdeg, lowdeg2, highdeg, highdeg2). Cells: the generated native 64 px LR, nearest-neighbour zoom."
+   }
+  },
+  {
+   "id": "run44",
+   "name": "Run 44",
+   "title": "Run 42 with 4 cross-reference negatives instead of 1",
+   "summary": "Same as Run 42, but each crop is contrasted against four generated outputs conditioned on references from other cameras (one extra EMA generator pass per negative).",
+   "purpose": "Test whether more negatives give the degradation loss a stronger signal.",
+   "checkpoint": "DRealSR_x4_S_nref64_deresnet_nlpips_nce01_gan002_colpair_samecol_enc3e6_negk4_s0, _s1",
+   "variables": [
+    [
+     "Encoder",
+     "DEResNet, trainable from 10k, lr 3e-6"
+    ],
+    [
+     "Reference size",
+     "64 px, never flat"
+    ],
+    [
+     "Training input",
+     "A crop never flat"
+    ],
+    [
+     "Perceptual loss",
+     "native LPIPS 2.0"
+    ],
+    [
+     "Discriminator",
+     "native, weight 0.02"
+    ],
+    [
+     "Degradation loss",
+     "as Run 42 (frozen DEResNet judge), but 4 negatives o_cross from 4 references of other cameras: a 5-way softmax instead of 2-way"
+    ]
+   ],
+   "compared_to": "Run 42 · Run 41 with the condition encoder fine-tuned as in Run 40 (judge: frozen copy of the original DEResNet)",
+   "findings": [
+    "Same-content top-1 (5-way, chance 20%) rose from about 0.35 to 0.50-0.55.",
+    "Judge-free transfer test: LPIPS gap 0.0281, own-reference LPIPS 0.0299, own reference better in 83% (Run 42: 0.0268, 0.0300, 83%; Run 40: 0.0262, 0.0299, 82%).",
+    "Full DRealSR test set (paper protocol): LPIPS 0.0296, DISTS 0.108, FID 4.34 (Run 42: 0.0297, 0.107, 4.52); RealSR: LPIPS 0.0442, DISTS 0.121, FID 7.48 (Run 42: 0.0433, 0.119, 7.20)."
+   ],
+   "verdict": "Same as Run 42 within seed noise: more negatives do not help while the judge is the frozen DEResNet. Run 40 stays the base.",
+   "tables": [
+    {
+     "title": "Quantitative metrics",
+     "headers": [
+      "Metric",
+      "Seed 0",
+      "Seed 1",
+      "Mean",
+      "Run 42 (mean)",
+      "Change"
+     ],
+     "rows": [
+      [
+       "LPIPS ↓",
+       "0.0304",
+       "0.0303",
+       "<strong>0.0304</strong>",
+       "0.0302",
+       "<span class=\"down\">+0.0002</span>"
+      ],
+      [
+       "DISTS ↓",
+       "0.1061",
+       "0.1062",
+       "<strong>0.1061</strong>",
+       "0.1061",
+       "<span>+0.0001</span>"
+      ],
+      [
+       "FID ↓",
+       "37.06",
+       "37.08",
+       "<strong>37.07</strong>",
+       "37.18",
+       "<span class=\"up\">-0.11</span>"
+      ],
+      [
+       "PSNR (dB)",
+       "32.86",
+       "32.42",
+       "<strong>32.64</strong>",
+       "32.57",
+       "<span>+0.07</span>"
+      ]
+     ],
+     "note": "Native 64 px output against the real LR of the same crop. Lower LPIPS, DISTS and FID is better; FID varies by up to ~4 points between seeds. PSNR rewards smooth outputs and is not used to select runs. Change: green = better than the comparison run, red = worse."
+    },
+    {
+     "title": "Realism statistics",
+     "headers": [
+      "Metric",
+      "Seed 0",
+      "Seed 1",
+      "Mean",
+      "Run 42 (mean)",
+      "Change",
+      "Real LR round trip"
+     ],
+     "rows": [
+      [
+       "Noise ratio",
+       "0.921",
+       "0.942",
+       "<strong>0.932</strong>",
+       "0.931",
+       "<span>+0.000</span>",
+       "0.92"
+      ],
+      [
+       "Detail ratio",
+       "0.954",
+       "1.009",
+       "<strong>0.981</strong>",
+       "0.977",
+       "<span class=\"up\">+0.005</span>",
+       "0.94"
+      ],
+      [
+       "HF power ratio",
+       "0.966",
+       "0.943",
+       "<strong>0.955</strong>",
+       "1.017",
+       "<span class=\"down\">-0.062</span>",
+       "0.85"
+      ],
+      [
+       "Saturation ratio",
+       "0.977",
+       "0.988",
+       "<strong>0.983</strong>",
+       "0.980",
+       "<span class=\"up\">+0.003</span>",
+       "1.00"
+      ],
+      [
+       "Noise camera slope",
+       "0.845",
+       "0.871",
+       "<strong>0.858</strong>",
+       "0.829",
+       "<span class=\"up\">+0.029</span>",
+       "0.92"
+      ],
+      [
+       "Detail camera slope",
+       "1.201",
+       "1.129",
+       "<strong>1.165</strong>",
+       "1.084",
+       "<span class=\"down\">+0.081</span>",
+       "0.94"
+      ],
+      [
+       "HF camera slope",
+       "0.725",
+       "0.646",
+       "<strong>0.685</strong>",
+       "0.712",
+       "<span class=\"down\">-0.027</span>",
+       "0.85"
+      ],
+      [
+       "Noise use (z_std ÷ real noise) ↑",
+       "0.476",
+       "0.471",
+       "<strong>0.474</strong>",
+       "0.480",
+       "<span class=\"down\">-0.006</span>",
+       "—"
+      ],
+      [
+       "Diversity (LPIPS between noise draws) ↑",
+       "0.0161",
+       "0.0179",
+       "<strong>0.0170</strong>",
+       "0.0172",
+       "<span class=\"down\">-0.0002</span>",
+       "—"
+      ]
+     ],
+     "note": "Ratios are generated ÷ real, averaged over the six cameras (1 = real). The last column is the score of the real LR itself sent through the same measurement, so it is the best reachable. Camera slopes: how much of the real difference between cameras is reproduced (1 = all). Noise use: how much the output changes with the noise input, relative to the real noise level. Change is green when closer to 1 (ratios and slopes) or higher (noise use, diversity)."
+    },
+    {
+     "title": "Reference transfer against the true LR (judge-free)",
+     "headers": [
+      "",
+      "LPIPS own ↓",
+      "LPIPS other camera",
+      "LPIPS gap ↑",
+      "DISTS gap ↑",
+      "Low-pass PSNR gap ↑",
+      "Full PSNR gap ↑"
+     ],
+     "rows": [
+      [
+       "<strong>Run 44</strong>",
+       "0.0299",
+       "0.0580",
+       "0.0281",
+       "0.0247",
+       "0.88",
+       "1.09"
+      ],
+      [
+       "Run 42",
+       "0.0300",
+       "0.0568",
+       "0.0268",
+       "0.0240",
+       "0.82",
+       "1.02"
+      ],
+      [
+       "Run 40",
+       "0.0299",
+       "0.0561",
+       "0.0262",
+       "0.0232",
+       "0.79",
+       "1.00"
+      ],
+      [
+       "Run 9",
+       "0.0338",
+       "0.0495",
+       "0.0157",
+       "0.0133",
+       "0.48",
+       "—"
+      ],
+      [
+       "Reference: Gaussian kernel copied from the reference",
+       "0.0716",
+       "0.0817",
+       "0.0101",
+       "0.0064",
+       "0.15",
+       "0.31"
+      ],
+      [
+       "Reference: clean downscale (no following)",
+       "0.1248",
+       "0.1248",
+       "0.0000",
+       "0.0000",
+       "0.00",
+       "0.00"
+      ]
+     ],
+     "note": "All 93 DRealSR x4 test images, 1,488 non-flat 64 px crops; each generated with 4 non-overlapping, non-flat references from its own image and 8 from images of other cameras (same HR and noise), every output scored against the true LR. Gap = other-camera minus own (PSNR: own minus other-camera): how much the right camera's reference brings the output closer to the truth. Mean of both seeds; — = not computed."
+    },
+    {
+     "title": "Benchmark: DRealSR ×4 test set",
+     "headers": [
+      "",
+      "PSNR",
+      "SSIM ↑",
+      "LPIPS ↓",
+      "DISTS ↓",
+      "FID ↓",
+      "CLIP ↑"
+     ],
+     "rows": [
+      [
+       "Bicubic ×1/4",
+       "31.18",
+       "0.888",
+       "0.1124",
+       "0.1709",
+       "23.72",
+       "0.926"
+      ],
+      [
+       "Real-ESRGAN degradation pipeline",
+       "26.02",
+       "0.644",
+       "0.3255",
+       "0.2632",
+       "66.88",
+       "0.882"
+      ],
+      [
+       "BSRGAN-light degradation pipeline",
+       "30.73",
+       "0.872",
+       "0.1014",
+       "0.1587",
+       "10.66",
+       "0.929"
+      ],
+      [
+       "Run 38",
+       "32.52",
+       "0.935",
+       "0.0326",
+       "0.1109",
+       "5.15",
+       "0.969"
+      ],
+      [
+       "Run 39",
+       "32.48",
+       "0.935",
+       "0.0323",
+       "0.1094",
+       "4.86",
+       "0.969"
+      ],
+      [
+       "Run 40",
+       "32.48",
+       "0.937",
+       "0.0296",
+       "0.1068",
+       "4.58",
+       "0.970"
+      ],
+      [
+       "Run 41",
+       "32.68",
+       "0.935",
+       "0.0323",
+       "0.1103",
+       "4.75",
+       "0.969"
+      ],
+      [
+       "Run 42",
+       "32.45",
+       "0.937",
+       "0.0297",
+       "0.1073",
+       "4.52",
+       "0.971"
+      ],
+      [
+       "Run 43",
+       "31.27",
+       "0.931",
+       "0.0352",
+       "0.1136",
+       "5.26",
+       "0.968"
+      ],
+      [
+       "<strong>Run 44</strong>",
+       "32.60",
+       "0.937",
+       "0.0296",
+       "0.1075",
+       "4.34",
+       "0.971"
+      ]
+     ],
+     "note": "All 93 DRealSR ×4 test images, every 64 px crop (stride 48, edges included). Runs: one random non-flat 128 px reference from the same image per crop, last checkpoint, bf16, mean of both seeds. Baselines see only the HR. Metrics against the real LR of the same crop; FID over all crops. PSNR is not used to select runs."
+    },
+    {
+     "title": "Benchmark: RealSR V3 ×4 (cross-dataset)",
+     "headers": [
+      "",
+      "PSNR",
+      "SSIM ↑",
+      "LPIPS ↓",
+      "DISTS ↓",
+      "FID ↓",
+      "CLIP ↑"
+     ],
+     "rows": [
+      [
+       "Bicubic ×1/4",
+       "30.01",
+       "0.895",
+       "0.0994",
+       "0.1616",
+       "16.28",
+       "0.926"
+      ],
+      [
+       "Real-ESRGAN degradation pipeline",
+       "25.49",
+       "0.672",
+       "0.3086",
+       "0.2620",
+       "64.30",
+       "0.869"
+      ],
+      [
+       "BSRGAN-light degradation pipeline",
+       "28.50",
+       "0.853",
+       "0.1089",
+       "0.1664",
+       "12.74",
+       "0.922"
+      ],
+      [
+       "Run 38",
+       "30.54",
+       "0.928",
+       "0.0499",
+       "0.1228",
+       "7.37",
+       "0.957"
+      ],
+      [
+       "Run 39",
+       "30.69",
+       "0.929",
+       "0.0492",
+       "0.1213",
+       "7.13",
+       "0.958"
+      ],
+      [
+       "Run 40",
+       "30.50",
+       "0.929",
+       "0.0452",
+       "0.1198",
+       "7.37",
+       "0.957"
+      ],
+      [
+       "Run 41",
+       "30.68",
+       "0.928",
+       "0.0484",
+       "0.1218",
+       "7.30",
+       "0.958"
+      ],
+      [
+       "Run 42",
+       "30.79",
+       "0.930",
+       "0.0433",
+       "0.1193",
+       "7.20",
+       "0.957"
+      ],
+      [
+       "Run 43",
+       "29.60",
+       "0.922",
+       "0.0527",
+       "0.1269",
+       "8.78",
+       "0.952"
+      ],
+      [
+       "<strong>Run 44</strong>",
+       "30.65",
+       "0.929",
+       "0.0442",
+       "0.1210",
+       "7.48",
+       "0.956"
+      ]
+     ],
+     "note": "All of RealSR V3 ×4 (Canon and Nikon, train + val + test), never seen in training; same protocol as DRealSR. PSNR is not used to select runs."
+    }
+   ],
+   "visuals": {
+    "sweep": [
+     {
+      "src": "assets/lrgen/img/run44/sweep_0.jpg",
+      "caption": "panasonic_158"
+     },
+     {
+      "src": "assets/lrgen/img/run44/sweep_1.jpg",
+      "caption": "DSC_1241"
+     },
+     {
+      "src": "assets/lrgen/img/run44/sweep_2.jpg",
+      "caption": "P1140279"
+     },
+     {
+      "src": "assets/lrgen/img/run44/sweep_3.jpg",
+      "caption": "Canon_14"
+     },
+     {
+      "src": "assets/lrgen/img/run44/sweep_4.jpg",
+      "caption": "panasonic_197"
+     },
+     {
+      "src": "assets/lrgen/img/run44/sweep_5.jpg",
+      "caption": "panasonic_145"
+     }
+    ],
+    "hand": [],
+    "sweep_note": "Seed 0. Six DRealSR ×4 test photos (the most textured of 16 random crops each). Each figure keeps the HR crop and the noise fixed and changes only the reference: its own real LR, then cross-capture references (Canon_40, panasonic_187). Rows: reference, generated native 64 px LR (area-downscaled output, nearest-neighbour zoom; the first column is the real native LR), its centre, and the difference to the matched output ×4. The same photos and references are used for every run, so tabs can be compared directly.",
+    "hand_note": "The hand-crop sweep is not available for this run."
+   }
+  },
+  {
+   "id": "run45",
+   "name": "Run 45",
+   "title": "Run 43 with 4 cross-reference negatives instead of 1",
+   "summary": "Same as Run 43, but with four cross-camera negatives per crop.",
+   "purpose": "Test whether more negatives change Run 43's overshoot.",
+   "checkpoint": "DRealSR_x4_S_nref64_deresnet_nlpips_nce01_gan002_colpair_samecol_enc3e6_lplpips_negk4_s0, _s1",
+   "variables": [
+    [
+     "Encoder",
+     "DEResNet, trainable from 10k, lr 3e-6"
+    ],
+    [
+     "Reference size",
+     "64 px, never flat"
+    ],
+    [
+     "Training input",
+     "A crop never flat"
+    ],
+    [
+     "Perceptual loss",
+     "native LPIPS 2.0"
+    ],
+    [
+     "Discriminator",
+     "native, weight 0.02"
+    ],
+    [
+     "Degradation loss",
+     "as Run 43 (low-pass L1 + LPIPS distance, tau 0.5), with 4 negatives: a 5-way softmax"
+    ]
+   ],
+   "compared_to": "Run 43 · Run 42 with the DEResNet distance replaced by low-pass L1 + LPIPS",
+   "findings": [
+    "Same-content top-1 (5-way, chance 20%) rose from about 0.12 to 0.40-0.50.",
+    "Judge-free transfer test: LPIPS gap 0.0337, own-reference LPIPS 0.0378, own reference better in 81% (Run 43: 0.0328, 0.0351, 81%).",
+    "Full DRealSR test set: LPIPS 0.0380, DISTS 0.118, FID 5.70; RealSR: LPIPS 0.0563, FID 8.80 (Run 43: 0.0352, 0.114, 5.26; 0.0527, 8.78)."
+   ],
+   "verdict": "Worse than Run 43: more negatives push o_A further from o_cross, not closer to the real LR. Not adopted.",
+   "tables": [
+    {
+     "title": "Quantitative metrics",
+     "headers": [
+      "Metric",
+      "Seed 0",
+      "Seed 1",
+      "Mean",
+      "Run 43 (mean)",
+      "Change"
+     ],
+     "rows": [
+      [
+       "LPIPS ↓",
+       "0.0393",
+       "0.0400",
+       "<strong>0.0397</strong>",
+       "0.0365",
+       "<span class=\"down\">+0.0031</span>"
+      ],
+      [
+       "DISTS ↓",
+       "0.1160",
+       "0.1188",
+       "<strong>0.1174</strong>",
+       "0.1130",
+       "<span class=\"down\">+0.0044</span>"
+      ],
+      [
+       "FID ↓",
+       "40.41",
+       "40.99",
+       "<strong>40.70</strong>",
+       "39.75",
+       "<span class=\"down\">+0.95</span>"
+      ],
+      [
+       "PSNR (dB)",
+       "30.58",
+       "29.23",
+       "<strong>29.91</strong>",
+       "31.18",
+       "<span>-1.27</span>"
+      ]
+     ],
+     "note": "Native 64 px output against the real LR of the same crop. Lower LPIPS, DISTS and FID is better; FID varies by up to ~4 points between seeds. PSNR rewards smooth outputs and is not used to select runs. Change: green = better than the comparison run, red = worse."
+    },
+    {
+     "title": "Realism statistics",
+     "headers": [
+      "Metric",
+      "Seed 0",
+      "Seed 1",
+      "Mean",
+      "Run 43 (mean)",
+      "Change",
+      "Real LR round trip"
+     ],
+     "rows": [
+      [
+       "Noise ratio",
+       "0.935",
+       "0.961",
+       "<strong>0.948</strong>",
+       "0.946",
+       "<span class=\"up\">+0.002</span>",
+       "0.92"
+      ],
+      [
+       "Detail ratio",
+       "0.908",
+       "0.987",
+       "<strong>0.947</strong>",
+       "0.951",
+       "<span class=\"down\">-0.004</span>",
+       "0.94"
+      ],
+      [
+       "HF power ratio",
+       "0.965",
+       "0.973",
+       "<strong>0.969</strong>",
+       "1.012",
+       "<span class=\"down\">-0.043</span>",
+       "0.85"
+      ],
+      [
+       "Saturation ratio",
+       "0.992",
+       "0.957",
+       "<strong>0.975</strong>",
+       "1.008",
+       "<span class=\"down\">-0.034</span>",
+       "1.00"
+      ],
+      [
+       "Noise camera slope",
+       "0.832",
+       "0.856",
+       "<strong>0.844</strong>",
+       "0.838",
+       "<span class=\"up\">+0.006</span>",
+       "0.92"
+      ],
+      [
+       "Detail camera slope",
+       "1.084",
+       "0.976",
+       "<strong>1.030</strong>",
+       "1.055",
+       "<span class=\"up\">-0.025</span>",
+       "0.94"
+      ],
+      [
+       "HF camera slope",
+       "0.613",
+       "0.686",
+       "<strong>0.649</strong>",
+       "0.654",
+       "<span class=\"down\">-0.004</span>",
+       "0.85"
+      ],
+      [
+       "Noise use (z_std ÷ real noise) ↑",
+       "0.543",
+       "0.570",
+       "<strong>0.557</strong>",
+       "0.533",
+       "<span class=\"up\">+0.024</span>",
+       "—"
+      ],
+      [
+       "Diversity (LPIPS between noise draws) ↑",
+       "0.0182",
+       "0.0225",
+       "<strong>0.0204</strong>",
+       "0.0192",
+       "<span class=\"up\">+0.0012</span>",
+       "—"
+      ]
+     ],
+     "note": "Ratios are generated ÷ real, averaged over the six cameras (1 = real). The last column is the score of the real LR itself sent through the same measurement, so it is the best reachable. Camera slopes: how much of the real difference between cameras is reproduced (1 = all). Noise use: how much the output changes with the noise input, relative to the real noise level. Change is green when closer to 1 (ratios and slopes) or higher (noise use, diversity)."
+    },
+    {
+     "title": "Reference transfer against the true LR (judge-free)",
+     "headers": [
+      "",
+      "LPIPS own ↓",
+      "LPIPS other camera",
+      "LPIPS gap ↑",
+      "DISTS gap ↑",
+      "Low-pass PSNR gap ↑",
+      "Full PSNR gap ↑"
+     ],
+     "rows": [
+      [
+       "<strong>Run 45</strong>",
+       "0.0378",
+       "0.0716",
+       "0.0337",
+       "0.0253",
+       "0.75",
+       "0.93"
+      ],
+      [
+       "Run 43",
+       "0.0351",
+       "0.0679",
+       "0.0328",
+       "0.0257",
+       "0.67",
+       "0.91"
+      ],
+      [
+       "Run 40",
+       "0.0299",
+       "0.0561",
+       "0.0262",
+       "0.0232",
+       "0.79",
+       "1.00"
+      ],
+      [
+       "Run 9",
+       "0.0338",
+       "0.0495",
+       "0.0157",
+       "0.0133",
+       "0.48",
+       "—"
+      ],
+      [
+       "Reference: Gaussian kernel copied from the reference",
+       "0.0716",
+       "0.0817",
+       "0.0101",
+       "0.0064",
+       "0.15",
+       "0.31"
+      ],
+      [
+       "Reference: clean downscale (no following)",
+       "0.1248",
+       "0.1248",
+       "0.0000",
+       "0.0000",
+       "0.00",
+       "0.00"
+      ]
+     ],
+     "note": "All 93 DRealSR x4 test images, 1,488 non-flat 64 px crops; each generated with 4 non-overlapping, non-flat references from its own image and 8 from images of other cameras (same HR and noise), every output scored against the true LR. Gap = other-camera minus own (PSNR: own minus other-camera): how much the right camera's reference brings the output closer to the truth. Mean of both seeds; — = not computed."
+    },
+    {
+     "title": "Benchmark: DRealSR ×4 test set",
+     "headers": [
+      "",
+      "PSNR",
+      "SSIM ↑",
+      "LPIPS ↓",
+      "DISTS ↓",
+      "FID ↓",
+      "CLIP ↑"
+     ],
+     "rows": [
+      [
+       "Bicubic ×1/4",
+       "31.18",
+       "0.888",
+       "0.1124",
+       "0.1709",
+       "23.72",
+       "0.926"
+      ],
+      [
+       "Real-ESRGAN degradation pipeline",
+       "26.02",
+       "0.644",
+       "0.3255",
+       "0.2632",
+       "66.88",
+       "0.882"
+      ],
+      [
+       "BSRGAN-light degradation pipeline",
+       "30.73",
+       "0.872",
+       "0.1014",
+       "0.1587",
+       "10.66",
+       "0.929"
+      ],
+      [
+       "Run 38",
+       "32.52",
+       "0.935",
+       "0.0326",
+       "0.1109",
+       "5.15",
+       "0.969"
+      ],
+      [
+       "Run 39",
+       "32.48",
+       "0.935",
+       "0.0323",
+       "0.1094",
+       "4.86",
+       "0.969"
+      ],
+      [
+       "Run 40",
+       "32.48",
+       "0.937",
+       "0.0296",
+       "0.1068",
+       "4.58",
+       "0.970"
+      ],
+      [
+       "Run 41",
+       "32.68",
+       "0.935",
+       "0.0323",
+       "0.1103",
+       "4.75",
+       "0.969"
+      ],
+      [
+       "Run 42",
+       "32.45",
+       "0.937",
+       "0.0297",
+       "0.1073",
+       "4.52",
+       "0.971"
+      ],
+      [
+       "Run 43",
+       "31.27",
+       "0.931",
+       "0.0352",
+       "0.1136",
+       "5.26",
+       "0.968"
+      ],
+      [
+       "Run 44",
+       "32.60",
+       "0.937",
+       "0.0296",
+       "0.1075",
+       "4.34",
+       "0.971"
+      ],
+      [
+       "<strong>Run 45</strong>",
+       "30.05",
+       "0.924",
+       "0.0380",
+       "0.1175",
+       "5.70",
+       "0.967"
+      ]
+     ],
+     "note": "All 93 DRealSR ×4 test images, every 64 px crop (stride 48, edges included). Runs: one random non-flat 128 px reference from the same image per crop, last checkpoint, bf16, mean of both seeds. Baselines see only the HR. Metrics against the real LR of the same crop; FID over all crops. PSNR is not used to select runs."
+    },
+    {
+     "title": "Benchmark: RealSR V3 ×4 (cross-dataset)",
+     "headers": [
+      "",
+      "PSNR",
+      "SSIM ↑",
+      "LPIPS ↓",
+      "DISTS ↓",
+      "FID ↓",
+      "CLIP ↑"
+     ],
+     "rows": [
+      [
+       "Bicubic ×1/4",
+       "30.01",
+       "0.895",
+       "0.0994",
+       "0.1616",
+       "16.28",
+       "0.926"
+      ],
+      [
+       "Real-ESRGAN degradation pipeline",
+       "25.49",
+       "0.672",
+       "0.3086",
+       "0.2620",
+       "64.30",
+       "0.869"
+      ],
+      [
+       "BSRGAN-light degradation pipeline",
+       "28.50",
+       "0.853",
+       "0.1089",
+       "0.1664",
+       "12.74",
+       "0.922"
+      ],
+      [
+       "Run 38",
+       "30.54",
+       "0.928",
+       "0.0499",
+       "0.1228",
+       "7.37",
+       "0.957"
+      ],
+      [
+       "Run 39",
+       "30.69",
+       "0.929",
+       "0.0492",
+       "0.1213",
+       "7.13",
+       "0.958"
+      ],
+      [
+       "Run 40",
+       "30.50",
+       "0.929",
+       "0.0452",
+       "0.1198",
+       "7.37",
+       "0.957"
+      ],
+      [
+       "Run 41",
+       "30.68",
+       "0.928",
+       "0.0484",
+       "0.1218",
+       "7.30",
+       "0.958"
+      ],
+      [
+       "Run 42",
+       "30.79",
+       "0.930",
+       "0.0433",
+       "0.1193",
+       "7.20",
+       "0.957"
+      ],
+      [
+       "Run 43",
+       "29.60",
+       "0.922",
+       "0.0527",
+       "0.1269",
+       "8.78",
+       "0.952"
+      ],
+      [
+       "Run 44",
+       "30.65",
+       "0.929",
+       "0.0442",
+       "0.1210",
+       "7.48",
+       "0.956"
+      ],
+      [
+       "<strong>Run 45</strong>",
+       "28.81",
+       "0.918",
+       "0.0563",
+       "0.1318",
+       "8.80",
+       "0.952"
+      ]
+     ],
+     "note": "All of RealSR V3 ×4 (Canon and Nikon, train + val + test), never seen in training; same protocol as DRealSR. PSNR is not used to select runs."
+    }
+   ],
+   "visuals": {
+    "sweep": [
+     {
+      "src": "assets/lrgen/img/run45/sweep_0.jpg",
+      "caption": "panasonic_158"
+     },
+     {
+      "src": "assets/lrgen/img/run45/sweep_1.jpg",
+      "caption": "DSC_1241"
+     },
+     {
+      "src": "assets/lrgen/img/run45/sweep_2.jpg",
+      "caption": "P1140279"
+     },
+     {
+      "src": "assets/lrgen/img/run45/sweep_3.jpg",
+      "caption": "Canon_14"
+     },
+     {
+      "src": "assets/lrgen/img/run45/sweep_4.jpg",
+      "caption": "panasonic_197"
+     },
+     {
+      "src": "assets/lrgen/img/run45/sweep_5.jpg",
+      "caption": "panasonic_145"
+     }
+    ],
+    "hand": [],
+    "sweep_note": "Seed 0. Six DRealSR ×4 test photos (the most textured of 16 random crops each). Each figure keeps the HR crop and the noise fixed and changes only the reference: its own real LR, then cross-capture references (Canon_40, panasonic_187). Rows: reference, generated native 64 px LR (area-downscaled output, nearest-neighbour zoom; the first column is the real native LR), its centre, and the difference to the matched output ×4. The same photos and references are used for every run, so tabs can be compared directly.",
+    "hand_note": "The hand-crop sweep is not available for this run."
    }
   }
  ]
