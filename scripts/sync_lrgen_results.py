@@ -28,7 +28,7 @@ REALISM = ['DRealSR_x4_S_native_metrics_realism', 'DRealSR_x4_S_native_metrics_d
            'DRealSR_x4_S_native_metrics_nce_realism', 'DRealSR_x4_S_native_metrics_nce_weights_realism',
            'DRealSR_x4_S_native_metrics_nce01_gan_realism', 'DRealSR_x4_S_native_metrics_x5nce_s0_realism',
            'DRealSR_x4_S_native_metrics_x5nce_s1_realism'] + [f'DRealSR_x4_S_native_metrics_{t}_s{s}_realism'
-                                                            for t in ('ownonly', 'capmean', 'hrneg', 'hrneg005', 'delta', 'delta02', 'delta05', 'delta02b8', 'dsynrec', 'synrec', 'dsynnce', 'dcos01', 'dcos02', 'dcos05', 'dcossyn', 'dcos02syn', 'ownsyn', 'hyb01', 'hyb02', 'crit01', 'crit02', 'branch', 'colpair', 'nonflat', 'enc3e6', 'samecol', 'samecolenc', 'lplpips', 'negk4', 'lplpipsnegk4') for s in (0, 1)]
+                                                            for t in ('ownonly', 'capmean', 'hrneg', 'hrneg005', 'delta', 'delta02', 'delta05', 'delta02b8', 'dsynrec', 'synrec', 'dsynnce', 'dcos01', 'dcos02', 'dcos05', 'dcossyn', 'dcos02syn', 'ownsyn', 'hyb01', 'hyb02', 'crit01', 'crit02', 'branch', 'colpair', 'nonflat', 'enc3e6', 'samecol', 'samecolenc', 'lplpips', 'negk4', 'lplpipsnegk4', 'vgglpips') for s in (0, 1)]
 HAND = {64: 'hand_crops_nref64_last'}
 N = 'nref64_deresnet_nlpips'
 
@@ -660,6 +660,23 @@ RUNS = [
                    'Full DRealSR test set: LPIPS 0.0380, DISTS 0.118, FID 5.70; RealSR: LPIPS 0.0563, FID 8.80 (Run 43: 0.0352, 0.114, '
                    '5.26; 0.0527, 8.78).'],
          verdict='Worse than Run 43: more negatives push o_A further from o_cross, not closer to the real LR. Not adopted.'),
+    dict(key=f'{N}_gan002_nonflat_enc3e6_vgglpips', size=64, emb='',
+         base=f'{N}_gan002_nonflat_enc3e6',
+         title='Run 40 with the training LPIPS backbone VGG instead of AlexNet',
+         vars=[['Encoder', 'DEResNet, trainable from 10k, lr 3e-6'], ['Reference size', '64 px, never flat'],
+               ['Training input', 'A crop never flat'], ['Perceptual loss', 'native LPIPS 2.0, VGG16 backbone (Run 40: AlexNet)'],
+               ['Discriminator', 'native, weight 0.02'], ['Degradation loss', 'none']],
+         summary='Same as Run 40 (low-pass reconstruction 1.0, PSD 0.1, native LPIPS 2.0, discriminator 0.02, fine-tuned encoder); only '
+                 'the LPIPS network in the training loss changes from AlexNet to VGG16. VGG LPIPS values are about 3x larger, so at the '
+                 'same weight the perceptual term is effectively stronger.',
+         purpose='Test whether the VGG LPIPS loss gives more realistic LRs than AlexNet LPIPS.',
+         findings=['Full DRealSR test set: LPIPS-VGG 0.0894 (Run 40: 0.0985), LPIPS-Alex 0.0309 (0.0296), DISTS 0.1035 (0.1068), FID '
+                   '7.35 (4.58), PSNR 33.06 (32.48).',
+                   'RealSR: LPIPS-VGG 0.0956 (Run 40: 0.1038), LPIPS-Alex 0.0462 (0.0452), DISTS 0.1165 (0.1198), FID 7.67 (7.37).',
+                   'Judge-free transfer test: LPIPS gap 0.0261, own-reference LPIPS 0.0313, own reference better in 81% (Run 40: '
+                   '0.0262, 0.0299, 82%).'],
+         verdict='Each LPIPS favours the backbone trained on; DISTS improves slightly but DRealSR FID worsens clearly (7.35 vs 4.58) '
+                 'and PSNR / SSIM rise, a sign of smoother outputs. Run 40 stays the base.'),
 ]
 
 
@@ -885,8 +902,31 @@ def load_paper(ev):
                 continue
             for k, v in json.loads(f.read_text()).items():
                 if isinstance(v, dict) and 'lpips' in v:
-                    out[D].setdefault(k, v)
+                    for q, x in v.items():          # merge: later files add metrics (e.g. lpips_vgg, 2026-12-01)
+                        out[D].setdefault(k, {}).setdefault(q, x)
     return out
+
+
+def lpips_backbones(pe, run, labels):
+    """AlexNet vs VGG LPIPS on both benchmarks, for the runs (up to this one) evaluated with both (2026-12-01)."""
+    upto = RUNS[:RUNS.index(run) + 1]
+    rows = []
+    for r in upto:
+        cells = []
+        for D in ('drealsr', 'realsr'):
+            d = pe.get(D, {})
+            ss = [d[f'{P}{r["key"]}_s{s}'] for s in (0, 1) if 'lpips_vgg' in d.get(f'{P}{r["key"]}_s{s}', {})]
+            if not ss:
+                break
+            cells += [f'{st.mean(x["lpips"] for x in ss):.4f}', f'{st.mean(x["lpips_vgg"] for x in ss):.4f}']
+        if len(cells) == 4:
+            nm = labels[r['key']]
+            rows.append([f'<strong>{nm}</strong>' if r is run else nm] + cells)
+    if not rows or not any('<strong>' in x[0] for x in rows):
+        return []
+    return [dict(title='LPIPS backbone: AlexNet vs VGG', headers=['', 'DRealSR LPIPS-Alex ↓', 'DRealSR LPIPS-VGG ↓',
+                                                                  'RealSR LPIPS-Alex ↓', 'RealSR LPIPS-VGG ↓'],
+                 rows=rows, note='Paper protocol as the benchmark tables; LPIPS v0.1 with AlexNet and with VGG16 features. Mean of both seeds.')]
 
 
 def paper(pe, run, labels):
@@ -991,6 +1031,7 @@ def main():
                     comp.append(x)
             tables.append(transfer(tr, comp, labels))
         tables += paper(pe, r, labels)
+        tables += lpips_backbones(pe, r, labels)
         if r['key'] == f'{N}_gan002_nonflat_enc3e6':
             tables += ood_table(ev, r, labels)
         tables += figures(ev, r, ids[r['key']])
